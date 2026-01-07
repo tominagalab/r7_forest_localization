@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
+cmake_policy(SET CMP0074 NEW)
 project(r7_forest_localization)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -11,6 +12,28 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(pcl_conversions REQUIRED)
 find_package(pcl_ros REQUIRED)
+find_package(PCL REQUIRED)
+
+add_executable(ply_publisher_node src/ply_publisher_node.cpp)
+target_include_directories(ply_publisher_node PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  ${PCL_INCLUDE_DIRS}
+)
+target_link_libraries(ply_publisher_node
+  ${PCL_LIBRARIES}
+)
+ament_target_dependencies(ply_publisher_node
+  rclcpp
+  sensor_msgs
+  pcl_conversions
+  pcl_ros
+)
+
+install(TARGETS
+  ply_publisher_node
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
