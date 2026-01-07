@@ -14,16 +14,16 @@ find_package(pcl_conversions REQUIRED)
 find_package(pcl_ros REQUIRED)
 find_package(PCL REQUIRED)
 
-add_executable(ply_publisher_node src/ply_publisher_node.cpp)
-target_include_directories(ply_publisher_node PUBLIC
+add_executable(pointcloud_publisher_node src/pointcloud_publisher_node.cpp)
+target_include_directories(pointcloud_publisher_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
   ${PCL_INCLUDE_DIRS}
 )
-target_link_libraries(ply_publisher_node
+target_link_libraries(pointcloud_publisher_node
   ${PCL_LIBRARIES}
 )
-ament_target_dependencies(ply_publisher_node
+ament_target_dependencies(pointcloud_publisher_node
   rclcpp
   sensor_msgs
   pcl_conversions
@@ -31,7 +31,7 @@ ament_target_dependencies(ply_publisher_node
 )
 
 install(TARGETS
-  ply_publisher_node
+  pointcloud_publisher_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
