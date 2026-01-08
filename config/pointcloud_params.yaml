@@ -1,5 +1,4 @@
 pointcloud_publisher_node:
   ros__parameters:
     ply_dir: ''  # set to directory containing .ply/.pcd files or override via launch
-    publish_rate: 1.0
     frame_id: 'map'
