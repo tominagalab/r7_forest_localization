@@ -149,7 +149,7 @@ private:
             publisher_->publish(output_msg);
             RCLCPP_INFO(this->get_logger(), "Published [%zu/%zu]: %s (ts: %lu.%lu)",
                         file_index_ + 1, cloud_files_.size(), path.filename().c_str(),
-                        current_timestamp.sec(), current_timestamp.nanosec());
+                        current_timestamp.seconds(), current_timestamp.nanoseconds());
 
             prev_timestamp = current_timestamp;
             file_index_++;
