@@ -3,6 +3,7 @@
 #include <vector>
 #include <filesystem>
 #include <algorithm>
+#include <regex>
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/point_cloud2.hpp"
@@ -56,6 +57,31 @@ public:
     }
 
 private:
+    // Extract timestamp from filename format: cloud_<seconds>_<nanoseconds>.<ext>
+    // Returns false if parsing fails; then caller should use current time
+    bool extractTimestampFromFilename(const std::string & filename, rclcpp::Time & out_time)
+    {
+        // Extract basename without extension
+        auto stem = fs::path(filename).stem().string();
+        
+        // Regex to match: cloud_<seconds>_<nanoseconds>
+        std::regex pattern(R"(cloud_(\d+)_(\d+))");
+        std::smatch match;
+        
+        if (std::regex_match(stem, match, pattern)) {
+            try {
+                uint32_t seconds = std::stoul(match[1].str());
+                uint32_t nanoseconds = std::stoul(match[2].str());
+                out_time = rclcpp::Time(seconds, nanoseconds);
+                return true;
+            } catch (const std::exception & e) {
+                RCLCPP_WARN(this->get_logger(), "Failed to parse timestamp from %s: %s", filename.c_str(), e.what());
+                return false;
+            }
+        }
+        return false;
+    }
+
     void timer_callback()
     {
         if (file_index_ >= cloud_files_.size()) {
@@ -88,7 +114,14 @@ private:
         sensor_msgs::msg::PointCloud2 output_msg;
         pcl::toROSMsg(*cloud, output_msg);
         output_msg.header.frame_id = frame_id_;
-        output_msg.header.stamp = this->now();
+        
+        // Try to extract timestamp from filename; fall back to current time if parsing fails
+        rclcpp::Time msg_time;
+        if (!extractTimestampFromFilename(cloud_files_[file_index_], msg_time)) {
+            msg_time = this->now();
+            RCLCPP_DEBUG(this->get_logger(), "Using current time for %s", path.filename().c_str());
+        }
+        output_msg.header.stamp = msg_time;
 
         publisher_->publish(output_msg);
         RCLCPP_INFO(this->get_logger(), "Published [%zu/%zu]: %s",
